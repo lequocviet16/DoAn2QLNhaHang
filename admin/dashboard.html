@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Báo Cáo Doanh Thu & Quản Trị - LeViet Restaurant</title>
+  <title>Báo Cáo Thống Kê, Hóa Đơn & Quản Trị - LeViet Restaurant</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <link rel="stylesheet" href="../css/admin.css">
@@ -36,7 +36,7 @@
     
     <header class="admin-header">
       <div class="d-flex align-items-center gap-3">
-        <h4 class="mb-0 fw-bold"><i class="fas fa-chart-line text-warning me-2"></i> Báo Cáo Doanh Thu & Quản Lý Nhà Hàng</h4>
+        <h4 class="mb-0 fw-bold"><i class="fas fa-chart-line text-warning me-2"></i> Thống Kê, Báo Cáo & Quản Lý Hóa Đơn</h4>
         <span class="badge bg-dark">Quản lý cấp cao</span>
       </div>
       <div class="d-flex align-items-center gap-2">
@@ -54,127 +54,305 @@
     </header>
 
     <div class="admin-container">
-      
-      <!-- Metrics Overview -->
-      <div class="row g-3 mb-4">
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm p-3 border-start border-success border-4">
-            <span class="text-muted small fw-bold text-uppercase">Doanh Thu Thu Được</span>
-            <h3 class="fw-bold text-success mb-0" id="statRevenue">0 đ</h3>
-            <small class="text-muted" id="statInvoiceCount">0 hóa đơn</small>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm p-3 border-start border-warning border-4">
-            <span class="text-muted small fw-bold text-uppercase">Phòng Đang Phục Vụ</span>
-            <h3 class="fw-bold text-warning mb-0" id="statServingRooms">0</h3>
-            <small class="text-muted">Đang có khách ngồi</small>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm p-3 border-start border-danger border-4">
-            <span class="text-muted small fw-bold text-uppercase">Phòng Chờ Vệ Sinh</span>
-            <h3 class="fw-bold text-danger mb-0" id="statCleaningRooms">0</h3>
-            <small class="text-muted">Cần dọn dẹp</small>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm p-3 border-start border-primary border-4">
-            <span class="text-muted small fw-bold text-uppercase">Phòng Sẵn Sàng</span>
-            <h3 class="fw-bold text-primary mb-0" id="statAvailableRooms">0</h3>
-            <small class="text-muted" id="statTotalRooms">trên tổng 0 phòng</small>
-          </div>
-        </div>
-      </div>
 
-      <!-- Charts Row -->
-      <div class="row g-4 mb-4">
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3 fw-bold">
-              <i class="fas fa-chart-bar text-primary me-2"></i> Xu Hướng Doanh Thu Tuần Này (VNĐ)
-            </div>
-            <div class="card-body">
-              <canvas id="revenueChart" height="120"></canvas>
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3 fw-bold">
-              <i class="fas fa-chart-pie text-danger me-2"></i> Tỷ Lệ Sử Dụng Phòng
-            </div>
-            <div class="card-body d-flex align-items-center justify-content-center">
-              <canvas id="roomPieChart" style="max-height: 250px;"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row: Quản lý Khuyến mãi & Ưu đãi -->
+      <!-- Bộ lọc kỳ báo cáo -->
       <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-          <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-ticket text-danger me-2"></i> Các Chương Trình Khuyến Mãi Đang Kích Hoạt</h5>
-        </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>Mã Code</th>
-                  <th>Tên Chương Trình</th>
-                  <th>Loại Giảm</th>
-                  <th>Điều Kiện Đơn Tối Thiểu</th>
-                  <th>Hạn Sử Dụng</th>
-                  <th>Trạng Thái</th>
-                </tr>
-              </thead>
-              <tbody id="promoTableBody">
-                <!-- Render bằng JS -->
-              </tbody>
-            </table>
+        <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="small fw-bold text-secondary text-uppercase"><i class="fas fa-calendar-alt me-1 text-primary"></i> Kỳ báo cáo:</span>
+            <div class="btn-group btn-group-sm" id="periodFilterGroup">
+              <button class="btn btn-outline-dark" data-period="DAY" onclick="setPeriod('DAY', this)">Hôm Nay</button>
+              <button class="btn btn-outline-dark" data-period="WEEK" onclick="setPeriod('WEEK', this)">Tuần Này (7 ngày)</button>
+              <button class="btn btn-outline-dark" data-period="MONTH" onclick="setPeriod('MONTH', this)">Tháng Này (30 ngày)</button>
+              <button class="btn btn-outline-dark" data-period="QUARTER" onclick="setPeriod('QUARTER', this)">Quý Này (90 ngày)</button>
+              <button class="btn btn-dark active" data-period="ALL" onclick="setPeriod('ALL', this)">Tất Cả</button>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm fw-bold" onclick="exportInvoicesCSV()">
+              <i class="fas fa-file-excel me-1"></i> Xuất Báo Cáo Excel (.CSV)
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+              <i class="fas fa-print me-1"></i> In Báo Cáo
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Management: Danh Sách Món Ăn -->
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0 fw-bold"><i class="fas fa-utensils text-warning me-2"></i> Quản Lý Danh Mục Món Ăn (26+ Món)</h5>
-          <button class="btn btn-primary btn-sm fw-bold" onclick="openAddMenuModal()">
-            <i class="fas fa-plus me-1"></i> Thêm Món Mới
+      <!-- KPI Tài Chính & Vận Hành (2 hàng gọn gàng) -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+          <div class="card border-0 shadow-sm p-3 border-start border-success border-4 h-100">
+            <span class="text-muted small fw-bold text-uppercase">Doanh Thu Thực Thu (Net)</span>
+            <h3 class="fw-bold text-success mb-1" id="statRevenue">0 đ</h3>
+            <small class="text-muted" id="statInvoiceCount">0 hóa đơn • TB: 0 đ/đơn</small>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card border-0 shadow-sm p-3 border-start border-primary border-4 h-100">
+            <span class="text-muted small fw-bold text-uppercase">Doanh Thu Gộp (Chưa CK)</span>
+            <h3 class="fw-bold text-primary mb-1" id="statGrossRevenue">0 đ</h3>
+            <small class="text-muted" id="statRevenueSplit">Món: 0 đ • Phòng: 0 đ</small>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card border-0 shadow-sm p-3 border-start border-danger border-4 h-100">
+            <span class="text-muted small fw-bold text-uppercase">Tổng Chiết Khấu & KM</span>
+            <h3 class="fw-bold text-danger mb-1" id="statTotalDiscount">0 đ</h3>
+            <small class="text-muted" id="statPaymentSplit">VietQR: 0 đ • Tiền mặt: 0 đ</small>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card border-0 shadow-sm p-3 border-start border-warning border-4 h-100">
+            <span class="text-muted small fw-bold text-uppercase">Trạng Thái Phòng Hiện Tại</span>
+            <div class="d-flex align-items-baseline gap-2 mt-1">
+              <span class="badge bg-success fs-6" id="statAvailableRooms">0 Trống</span>
+              <span class="badge bg-warning text-dark fs-6" id="statServingRooms">0 Khách</span>
+              <span class="badge bg-danger fs-6" id="statCleaningRooms">0 Dọn</span>
+            </div>
+            <small class="text-muted mt-1" id="statTotalRooms">Tổng 14 phòng trên 5 tầng</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <ul class="nav nav-tabs mb-4 fw-bold" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-reports-btn" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button">
+            <i class="fas fa-chart-bar me-1 text-primary"></i> Báo Cáo & Top Bán Chạy
           </button>
-        </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th style="width: 70px;">Ảnh</th>
-                  <th>Tên Món Ăn</th>
-                  <th>Danh Mục</th>
-                  <th class="text-end">Đơn Giá</th>
-                  <th class="text-center">Trạm Nấu</th>
-                  <th class="text-center" style="width: 120px;">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="menuTableBody">
-                <!-- Render món ăn -->
-              </tbody>
-            </table>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-invoices-btn" data-bs-toggle="tab" data-bs-target="#tab-invoices" type="button">
+            <i class="fas fa-file-invoice-dollar me-1 text-success"></i> Quản Lý Hóa Đơn (<span id="invoiceTabBadge">0</span>)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-menu-btn" data-bs-toggle="tab" data-bs-target="#tab-menu" type="button">
+            <i class="fas fa-utensils me-1 text-warning"></i> Thực Đơn & SP Khuyến Mại
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-reviews-btn" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button">
+            <i class="fas fa-star me-1 text-warning"></i> Đánh Giá Sao & Mã Ưu Đãi
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        
+        <!-- ================= TAB 1: BÁO CÁO & BIỂU ĐỒ ================= -->
+        <div class="tab-pane fade show active" id="tab-reports">
+          <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 fw-bold">
+                  <i class="fas fa-chart-bar text-primary me-2"></i> Biểu Đồ Doanh Thu Thực Thu & Chiết Khấu Theo Hóa Đơn (VNĐ)
+                </div>
+                <div class="card-body">
+                  <canvas id="revenueChart" height="125"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 fw-bold">
+                  <i class="fas fa-chart-pie text-danger me-2"></i> Cơ Cấu Doanh Thu (Món Ăn vs Phòng)
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                  <canvas id="revenueSplitChart" style="max-height: 250px;"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bảng Báo Cáo Top 10 Món Bán Chạy & Điểm Sao -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold"><i class="fas fa-trophy text-warning me-2"></i> Báo Cáo Top 10 Sản Phẩm / Món Ăn Bán Chạy Nhất</h5>
+              <span class="badge bg-warning text-dark">Tự động cập nhật khi thanh toán</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="text-center" style="width: 60px;">Hạng</th>
+                      <th>Món Ăn</th>
+                      <th>Danh Mục</th>
+                      <th class="text-end">Giá Bán</th>
+                      <th class="text-center">Khuyến Mại</th>
+                      <th class="text-center">Lượt Bán</th>
+                      <th class="text-center">Đánh Giá Sao</th>
+                      <th class="text-end">Doanh Số Ước Tính</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topSellingTableBody">
+                    <!-- Render bằng JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
+        <!-- ================= TAB 2: QUẢN LÝ & LỊCH SỬ HÓA ĐƠN ================= -->
+        <div class="tab-pane fade" id="tab-invoices">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+              <div class="row g-2 align-items-center justify-content-between">
+                <div class="col-md-5">
+                  <h5 class="mb-0 fw-bold"><i class="fas fa-file-invoice-dollar text-success me-2"></i> Lịch Sử Hóa Đơn Thanh Toán</h5>
+                </div>
+                <div class="col-md-4">
+                  <input type="text" id="invoiceSearchInput" class="form-control form-control-sm" placeholder="Tìm mã HĐ, tên khách, tên phòng..." oninput="renderInvoiceTable()">
+                </div>
+                <div class="col-md-3">
+                  <select id="invoicePayFilter" class="form-select form-select-sm" onchange="renderInvoiceTable()">
+                    <option value="ALL">Tất cả phương thức</option>
+                    <option value="VIETQR">Chuyển khoản VietQR</option>
+                    <option value="CASH">Tiền mặt</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Mã Hóa Đơn</th>
+                      <th>Thời Gian</th>
+                      <th>Phòng / Bàn</th>
+                      <th>Khách Hàng</th>
+                      <th class="text-end">Tiền Món</th>
+                      <th class="text-end">Tiền Phòng</th>
+                      <th class="text-end">Chiết Khấu & KM</th>
+                      <th class="text-end">Thực Thu</th>
+                      <th class="text-center">Thanh Toán</th>
+                      <th class="text-center">Chi Tiết</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoiceTableBody">
+                    <!-- Render hóa đơn -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 3: QUẢN LÝ THỰC ĐƠN & SP KHUYẾN MẠI ================= -->
+        <div class="tab-pane fade" id="tab-menu">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <h5 class="mb-0 fw-bold"><i class="fas fa-utensils text-warning me-2"></i> Quản Lý Thực Đơn & Món Đang Khuyến Mại</h5>
+              <button class="btn btn-primary btn-sm fw-bold" onclick="openAddMenuModal()">
+                <i class="fas fa-plus me-1"></i> Thêm Món Mới (Hỗ Trợ Giá KM)
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 65px;">Ảnh</th>
+                      <th>Tên Món Ăn</th>
+                      <th>Danh Mục</th>
+                      <th class="text-end">Giá Bán / Giá Gốc</th>
+                      <th class="text-center">KM</th>
+                      <th class="text-center">Đã Bán</th>
+                      <th class="text-center">Số Sao</th>
+                      <th class="text-center" style="width: 90px;">Xóa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="menuTableBody">
+                    <!-- Render món ăn -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 4: ĐÁNH GIÁ SAO & CHƯƠNG TRÌNH ƯU ĐÃI ================= -->
+        <div class="tab-pane fade" id="tab-reviews">
+          <!-- Bảng Mã Khuyến Mãi -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+              <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-ticket text-danger me-2"></i> Các Chương Trình Mã Ưu Đãi Đang Kích Hoạt</h5>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Mã Code</th>
+                      <th>Tên Chương Trình</th>
+                      <th>Mức Giảm</th>
+                      <th>Đơn Tối Thiểu</th>
+                      <th>Hạn Sử Dụng</th>
+                      <th>Trạng Thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="promoTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bảng Đánh Giá Khách Hàng -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-star text-warning me-2"></i> Phản Hồi & Đánh Giá Sao Của Thực Khách</h5>
+              <span class="badge bg-warning text-dark" id="totalReviewsBadge">0 đánh giá</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Khách Hàng</th>
+                      <th>Món Ăn Được Đánh Giá</th>
+                      <th class="text-center">Số Sao</th>
+                      <th>Nội Dung Nhận Xét</th>
+                      <th>Ngày Gửi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reviewsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
   </main>
 
-  <!-- Modal Thêm/Sửa Món -->
+  <!-- Modal Xem Chi Tiết & In Hóa Đơn -->
+  <div class="modal fade" id="invoiceDetailModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold text-warning" id="invModalTitle"><i class="fas fa-receipt me-2"></i> Chi Tiết Hóa Đơn</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="invModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="fas fa-print me-1"></i> In Hóa Đơn</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm Món (Hỗ trợ Giá Gốc & Giá Khuyến Mại) -->
   <div class="modal fade" id="menuModal" tabindex="-1">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title fw-bold" id="menuModalTitle">Thêm Món Ăn</h5>
+          <h5 class="modal-title fw-bold" id="menuModalTitle">Thêm Món Ăn Mới</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form onsubmit="handleSaveMenu(event)">
@@ -186,22 +364,24 @@
             </div>
             <div class="mb-3">
               <label class="form-label fw-bold">Danh mục <span class="text-danger">*</span></label>
-              <select id="menuItemCat" class="form-select" required>
-                <!-- Render cats -->
-              </select>
+              <select id="menuItemCat" class="form-select" required></select>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-6">
-                <label class="form-label fw-bold">Đơn giá (VNĐ) <span class="text-danger">*</span></label>
-                <input type="number" id="menuItemPrice" class="form-control" required min="1000" step="1000">
+                <label class="form-label fw-bold">Giá bán thực tế (VNĐ) <span class="text-danger">*</span></label>
+                <input type="number" id="menuItemPrice" class="form-control" required min="1000" step="1000" placeholder="VD: 160000">
               </div>
               <div class="col-6">
-                <label class="form-label fw-bold">Trạm chế biến</label>
-                <select id="menuItemStation" class="form-select">
-                  <option value="KITCHEN">Bếp Nóng</option>
-                  <option value="BAR">Quầy Bar / Pha Chế</option>
-                </select>
+                <label class="form-label fw-bold">Giá gốc (nếu đang KM)</label>
+                <input type="number" id="menuItemOrigPrice" class="form-control" min="0" step="1000" placeholder="VD: 200000 (bỏ trống nếu không KM)">
               </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Trạm chế biến</label>
+              <select id="menuItemStation" class="form-select">
+                <option value="KITCHEN">Bếp Nóng</option>
+                <option value="BAR">Quầy Bar / Pha Chế</option>
+              </select>
             </div>
             <div class="mb-3">
               <label class="form-label fw-bold">Mô tả ngắn</label>
@@ -220,12 +400,19 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/db.js"></script>
   <script>
+    let currentPeriod = 'ALL';
     let myRevenueChart = null;
-    let myPieChart = null;
+    let mySplitChart = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       renderDashboard();
       initCharts();
+
+      // Hỗ trợ mở thẳng tab Hóa đơn qua URL hash (#invoices)
+      if (window.location.hash === '#invoices') {
+        const invBtn = document.getElementById('tab-invoices-btn');
+        if (invBtn) new bootstrap.Tab(invBtn).show();
+      }
 
       window.addEventListener('storage', (e) => {
         if (e.key === 'leviet_last_event') {
@@ -235,17 +422,176 @@
       });
     });
 
-    function renderDashboard() {
-      const stats = DB.getStats();
-      document.getElementById('statRevenue').innerText = `${stats.totalRevenue.toLocaleString()} đ`;
-      document.getElementById('statInvoiceCount').innerText = `${stats.invoiceCount} hóa đơn đã thanh toán`;
-      document.getElementById('statServingRooms').innerText = stats.servingRoomsCount;
-      document.getElementById('statCleaningRooms').innerText = stats.cleaningRoomsCount;
-      document.getElementById('statAvailableRooms').innerText = stats.availableRoomsCount;
-      document.getElementById('statTotalRooms').innerText = `trên tổng số ${stats.totalRooms} phòng`;
+    function setPeriod(period, btn) {
+      currentPeriod = period;
+      document.querySelectorAll('#periodFilterGroup button').forEach(b => {
+        b.classList.remove('btn-dark', 'active');
+        b.classList.add('btn-outline-dark');
+      });
+      btn.classList.remove('btn-outline-dark');
+      btn.classList.add('btn-dark', 'active');
 
-      renderPromoTable();
+      renderDashboard();
+      updateCharts();
+    }
+
+    function renderDashboard() {
+      const stats = DB.getStats(currentPeriod);
+      document.getElementById('statRevenue').innerText = `${stats.totalRevenue.toLocaleString()} đ`;
+      document.getElementById('statInvoiceCount').innerText = `${stats.invoiceCount} hóa đơn • TB: ${stats.avgBill.toLocaleString()} đ/đơn`;
+      document.getElementById('statGrossRevenue').innerText = `${stats.grossRevenue.toLocaleString()} đ`;
+      document.getElementById('statRevenueSplit').innerText = `Món: ${stats.foodRevenue.toLocaleString()} đ • Phòng: ${stats.roomRevenue.toLocaleString()} đ`;
+      document.getElementById('statTotalDiscount').innerText = `${stats.totalDiscount.toLocaleString()} đ`;
+      document.getElementById('statPaymentSplit').innerText = `VietQR: ${stats.vietqrTotal.toLocaleString()} đ • Tiền mặt: ${stats.cashTotal.toLocaleString()} đ`;
+
+      document.getElementById('statAvailableRooms').innerText = `${stats.availableRoomsCount} Trống`;
+      document.getElementById('statServingRooms').innerText = `${stats.servingRoomsCount} Khách`;
+      document.getElementById('statCleaningRooms').innerText = `${stats.cleaningRoomsCount} Dọn`;
+      document.getElementById('statTotalRooms').innerText = `Tổng số ${stats.totalRooms} phòng trên 5 tầng`;
+      document.getElementById('invoiceTabBadge').innerText = stats.invoiceCount;
+
+      renderTopSellingTable();
+      renderInvoiceTable();
       renderMenuTable();
+      renderPromoTable();
+      renderReviewsTable();
+    }
+
+    function renderTopSellingTable() {
+      const topItems = DB.getBestSellingItems(10);
+      const cats = DB.getCategories();
+      const tbody = document.getElementById('topSellingTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = topItems.map((item, idx) => {
+        const cat = cats.find(c => c.id === item.catId) || { name: 'Khác' };
+        const rating = DB.getItemRating(item.id);
+        const estRevenue = (item.soldCount || 0) * item.price;
+        const rankBadge = idx === 0 ? 'bg-warning text-dark' : idx === 1 ? 'bg-secondary' : idx === 2 ? 'bg-danger' : 'bg-light text-dark border';
+
+        return `
+          <tr>
+            <td class="text-center"><span class="badge ${rankBadge} rounded-pill px-2">#${idx + 1}</span></td>
+            <td><strong>${item.name}</strong></td>
+            <td><span class="badge bg-light text-dark border">${cat.name}</span></td>
+            <td class="text-end fw-bold text-danger">${item.price.toLocaleString()} đ</td>
+            <td class="text-center">
+              ${item.discountPercent > 0 ? `<span class="badge bg-danger">-${item.discountPercent}%</span>` : '<span class="text-muted small">-</span>'}
+            </td>
+            <td class="text-center fw-bold text-primary">${item.soldCount || 0} phần</td>
+            <td class="text-center small">
+              ${DB.renderStarsHTML(rating.avg)} <strong>${rating.avg}</strong> <span class="text-muted">(${rating.count})</span>
+            </td>
+            <td class="text-end fw-bold text-success">${estRevenue.toLocaleString()} đ</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderInvoiceTable() {
+      let invoices = DB.getFilteredInvoices(currentPeriod);
+      const q = (document.getElementById('invoiceSearchInput')?.value || '').trim().toLowerCase();
+      const payFilter = document.getElementById('invoicePayFilter')?.value || 'ALL';
+
+      if (q) {
+        invoices = invoices.filter(inv =>
+          inv.invoiceId.toLowerCase().includes(q) ||
+          (inv.customerName || '').toLowerCase().includes(q) ||
+          (inv.roomName || '').toLowerCase().includes(q)
+        );
+      }
+      if (payFilter === 'VIETQR') {
+        invoices = invoices.filter(inv => inv.paymentMethod === 'VIETQR');
+      } else if (payFilter === 'CASH') {
+        invoices = invoices.filter(inv => inv.paymentMethod !== 'VIETQR');
+      }
+
+      const tbody = document.getElementById('invoiceTableBody');
+      if (!tbody) return;
+
+      if (invoices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Không có hóa đơn nào trong kỳ báo cáo này.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = invoices.map(inv => `
+        <tr>
+          <td><strong class="text-primary">${inv.invoiceId}</strong></td>
+          <td>${new Date(inv.checkoutTime || inv.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</td>
+          <td><span class="badge bg-secondary">${inv.roomName}</span></td>
+          <td><strong>${inv.customerName}</strong></td>
+          <td class="text-end">${(inv.foodTotal || 0).toLocaleString()} đ</td>
+          <td class="text-end">${(inv.roomFee || 0).toLocaleString()} đ</td>
+          <td class="text-end text-danger">
+            ${(inv.discountAmount || 0) > 0 ? '-' + inv.discountAmount.toLocaleString() + ' đ' : '0 đ'}
+            ${inv.promoCode ? `<div class="text-muted" style="font-size:0.7rem;">${inv.promoCode}</div>` : ''}
+            ${(inv.extraDiscountAmount || 0) > 0 ? `<div class="text-danger" style="font-size:0.7rem;">CK: -${inv.extraDiscountAmount.toLocaleString()}đ</div>` : ''}
+          </td>
+          <td class="text-end fw-bold text-success">${(inv.totalAmount || 0).toLocaleString()} đ</td>
+          <td class="text-center">
+            <span class="badge ${inv.paymentMethod === 'VIETQR' ? 'bg-info text-dark' : 'bg-success'}">${inv.paymentMethod}</span>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-outline-dark btn-sm py-0 px-2" onclick="viewInvoiceDetail('${inv.invoiceId}')">
+              <i class="fas fa-eye me-1"></i>Xem/In
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function viewInvoiceDetail(invoiceId) {
+      const inv = DB.getInvoiceById(invoiceId);
+      if (!inv) return;
+
+      document.getElementById('invModalTitle').innerHTML = `<i class="fas fa-receipt me-2"></i> Hóa Đơn ${inv.invoiceId}`;
+      document.getElementById('invModalBody').innerHTML = `
+        <div class="text-center border-bottom pb-2 mb-3">
+          <h5 class="fw-bold mb-0">NHÀ HÀNG ẨM THỰC LEVIET</h5>
+          <small class="text-muted">Phố Nối, Mỹ Hào, Hưng Yên • Hotline: 0988.123.456</small>
+        </div>
+        <div class="row small mb-3">
+          <div class="col-6">
+            <div><strong>Mã HĐ:</strong> ${inv.invoiceId}</div>
+            <div><strong>Phòng:</strong> ${inv.roomName} (${inv.hoursUsed || 1}h)</div>
+          </div>
+          <div class="col-6 text-end">
+            <div><strong>Khách:</strong> ${inv.customerName}</div>
+            <div><strong>Thanh toán:</strong> ${inv.paymentMethod}</div>
+          </div>
+          <div class="col-12 text-muted mt-1">
+            Thời gian: ${new Date(inv.checkoutTime || inv.createdAt).toLocaleString('vi-VN')}
+          </div>
+        </div>
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-light">
+            <tr><th>Tên món</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr>
+          </thead>
+          <tbody>
+            ${(inv.items || []).map(i => `
+              <tr>
+                <td>${i.name}</td>
+                <td class="text-center">${i.quantity}</td>
+                <td class="text-end">${(i.price).toLocaleString()} đ</td>
+                <td class="text-end fw-bold">${(i.price * i.quantity).toLocaleString()} đ</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="bg-light p-3 rounded small">
+          <div class="d-flex justify-content-between mb-1"><span>Tiền món ăn:</span><strong>${(inv.foodTotal || 0).toLocaleString()} đ</strong></div>
+          <div class="d-flex justify-content-between mb-1"><span>Tiền phòng:</span><strong>${(inv.roomFee || 0).toLocaleString()} đ</strong></div>
+          <div class="d-flex justify-content-between mb-1"><span>Tạm tính:</span><strong>${(inv.subTotal || inv.totalAmount).toLocaleString()} đ</strong></div>
+          ${(inv.promoDiscount || 0) > 0 ? `<div class="d-flex justify-content-between mb-1 text-success"><span>Mã ưu đãi (${inv.promoCode}):</span><strong>-${inv.promoDiscount.toLocaleString()} đ</strong></div>` : ''}
+          ${(inv.extraDiscountAmount || 0) > 0 ? `<div class="d-flex justify-content-between mb-1 text-danger"><span>Chiết khấu trực tiếp (${inv.extraDiscountNote || (inv.extraDiscountType === 'PERCENT' ? inv.extraDiscountValue + '%' : 'VNĐ')}):</span><strong>-${inv.extraDiscountAmount.toLocaleString()} đ</strong></div>` : ''}
+          <hr class="my-2">
+          <div class="d-flex justify-content-between fs-5 fw-bold text-danger">
+            <span>TỔNG THỰC THU:</span>
+            <span>${(inv.totalAmount || 0).toLocaleString()} đ</span>
+          </div>
+        </div>
+      `;
+      new bootstrap.Modal(document.getElementById('invoiceDetailModal')).show();
     }
 
     function renderPromoTable() {
@@ -268,6 +614,28 @@
       `).join('');
     }
 
+    function renderReviewsTable() {
+      const reviews = DB.getReviews();
+      const items = DB.getMenuItems();
+      document.getElementById('totalReviewsBadge').innerText = `${reviews.length} đánh giá`;
+
+      const tbody = document.getElementById('reviewsTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = reviews.map(r => {
+        const item = items.find(i => i.id === r.menuItemId) || { name: 'Món #' + r.menuItemId };
+        return `
+          <tr>
+            <td><strong>${r.customerName}</strong></td>
+            <td><span class="badge bg-light text-dark border">${item.name}</span></td>
+            <td class="text-center text-nowrap">${DB.renderStarsHTML(r.stars)} <strong>(${r.stars})</strong></td>
+            <td>${r.comment}</td>
+            <td class="text-muted">${new Date(r.createdAt).toLocaleDateString('vi-VN')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderMenuTable() {
       const items = DB.getMenuItems();
       const cats = DB.getCategories();
@@ -276,20 +644,26 @@
 
       tbody.innerHTML = items.map(item => {
         const cat = cats.find(c => c.id === item.catId) || { name: 'Khác' };
+        const rating = DB.getItemRating(item.id);
+        const hasDiscount = item.originalPrice && item.originalPrice > item.price;
+
         return `
           <tr>
-            <td><img src="${item.img || 'https://via.placeholder.com/50'}" class="rounded" style="width:50px; height:50px; object-fit:cover;"></td>
+            <td><img src="${item.img || 'https://via.placeholder.com/50'}" class="rounded" style="width:48px; height:48px; object-fit:cover;"></td>
             <td>
               <strong>${item.name}</strong>
               <div class="small text-muted">${item.desc || ''}</div>
             </td>
             <td><span class="badge bg-secondary">${cat.name}</span></td>
-            <td class="text-end fw-bold text-danger">${(item.price).toLocaleString()} đ</td>
-            <td class="text-center">
-              <span class="badge ${item.station === 'BAR' ? 'bg-info text-dark' : 'bg-warning text-dark'}">
-                ${item.station === 'BAR' ? 'Quầy Bar' : 'Bếp Nóng'}
-              </span>
+            <td class="text-end">
+              <div class="fw-bold text-danger">${(item.price).toLocaleString()} đ</div>
+              ${hasDiscount ? `<small class="text-muted text-decoration-line-through">${item.originalPrice.toLocaleString()} đ</small>` : ''}
             </td>
+            <td class="text-center">
+              ${hasDiscount ? `<span class="badge bg-danger">-${item.discountPercent}%</span>` : '<span class="text-muted small">-</span>'}
+            </td>
+            <td class="text-center fw-bold">${item.soldCount || 0}</td>
+            <td class="text-center small text-nowrap">${DB.renderStarsHTML(rating.avg)} ${rating.avg}</td>
             <td class="text-center">
               <button class="btn btn-outline-danger btn-sm" onclick="deleteMenu(${item.id})">
                 <i class="fas fa-trash"></i>
@@ -300,54 +674,77 @@
       }).join('');
     }
 
+    function getChartDataset() {
+      const invoices = [...DB.getFilteredInvoices(currentPeriod)].reverse();
+      return {
+        labels: invoices.map(i => `${i.invoiceId} (${new Date(i.checkoutTime || i.createdAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })})`),
+        netData: invoices.map(i => i.totalAmount || 0),
+        discountData: invoices.map(i => i.discountAmount || 0)
+      };
+    }
+
     function initCharts() {
+      const ds = getChartDataset();
       const ctxRev = document.getElementById('revenueChart').getContext('2d');
       myRevenueChart = new Chart(ctxRev, {
         type: 'bar',
         data: {
-          labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'],
-          datasets: [{
-            label: 'Doanh thu (VNĐ)',
-            data: [4200000, 3100000, 5800000, 6200000, 8900000, 14500000, 16800000],
-            backgroundColor: 'rgba(212, 175, 55, 0.75)',
-            borderColor: '#d4af37',
-            borderWidth: 1.5,
-            borderRadius: 6
-          }]
+          labels: ds.labels,
+          datasets: [
+            {
+              label: 'Thực thu (VNĐ)',
+              data: ds.netData,
+              backgroundColor: 'rgba(25, 135, 84, 0.8)',
+              borderColor: '#198754',
+              borderWidth: 1,
+              borderRadius: 5
+            },
+            {
+              label: 'Chiết khấu & KM (VNĐ)',
+              data: ds.discountData,
+              backgroundColor: 'rgba(220, 53, 69, 0.75)',
+              borderColor: '#dc3545',
+              borderWidth: 1,
+              borderRadius: 5
+            }
+          ]
         },
         options: {
           responsive: true,
-          scales: {
-            y: { beginAtZero: true }
-          }
+          scales: { y: { beginAtZero: true } }
         }
       });
 
-      const ctxPie = document.getElementById('roomPieChart').getContext('2d');
-      const stats = DB.getStats();
-      myPieChart = new Chart(ctxPie, {
+      const stats = DB.getStats(currentPeriod);
+      const ctxSplit = document.getElementById('revenueSplitChart').getContext('2d');
+      mySplitChart = new Chart(ctxSplit, {
         type: 'doughnut',
         data: {
-          labels: ['Phòng Trống', 'Đang Phục Vụ', 'Chờ Vệ Sinh'],
+          labels: ['Doanh Thu Món Ăn', 'Doanh Thu Tiền Phòng', 'Chiết Khấu / KM'],
           datasets: [{
-            data: [stats.availableRoomsCount, stats.servingRoomsCount, stats.cleaningRoomsCount],
-            backgroundColor: ['#28a745', '#fd7e14', '#dc3545']
+            data: [stats.foodRevenue, stats.roomRevenue, stats.totalDiscount],
+            backgroundColor: ['#d4af37', '#0d6efd', '#dc3545']
           }]
         },
         options: {
           responsive: true,
-          plugins: {
-            legend: { position: 'bottom' }
-          }
+          plugins: { legend: { position: 'bottom' } }
         }
       });
     }
 
     function updateCharts() {
-      const stats = DB.getStats();
-      if (myPieChart) {
-        myPieChart.data.datasets[0].data = [stats.availableRoomsCount, stats.servingRoomsCount, stats.cleaningRoomsCount];
-        myPieChart.update();
+      const ds = getChartDataset();
+      if (myRevenueChart) {
+        myRevenueChart.data.labels = ds.labels;
+        myRevenueChart.data.datasets[0].data = ds.netData;
+        myRevenueChart.data.datasets[1].data = ds.discountData;
+        myRevenueChart.update();
+      }
+      const stats = DB.getStats(currentPeriod);
+      if (mySplitChart) {
+        mySplitChart.data.datasets[0].data = [stats.foodRevenue, stats.roomRevenue, stats.totalDiscount];
+        mySplitChart.update();
       }
     }
 
@@ -355,6 +752,7 @@
       document.getElementById('menuItemId').value = '';
       document.getElementById('menuItemName').value = '';
       document.getElementById('menuItemPrice').value = '';
+      document.getElementById('menuItemOrigPrice').value = '';
       document.getElementById('menuItemDesc').value = '';
 
       const cats = DB.getCategories();
@@ -368,6 +766,7 @@
       const name = document.getElementById('menuItemName').value.trim();
       const catId = Number(document.getElementById('menuItemCat').value);
       const price = Number(document.getElementById('menuItemPrice').value);
+      const origPriceInput = Number(document.getElementById('menuItemOrigPrice').value) || price;
       const station = document.getElementById('menuItemStation').value;
       const desc = document.getElementById('menuItemDesc').value.trim();
 
@@ -375,6 +774,7 @@
         name,
         catId,
         price,
+        originalPrice: origPriceInput > price ? origPriceInput : price,
         station,
         desc,
         img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400',
@@ -382,22 +782,51 @@
       });
 
       bootstrap.Modal.getInstance(document.getElementById('menuModal')).hide();
-      renderMenuTable();
+      renderDashboard();
     }
 
     function deleteMenu(id) {
       if (confirm('Bạn có chắc chắn muốn xóa món ăn này khỏi thực đơn?')) {
         DB.deleteMenuItem(id);
-        renderMenuTable();
+        renderDashboard();
       }
     }
 
     function resetDemoData() {
-      if (confirm('Khôi phục toàn bộ CSDL mẫu ban đầu với 7 loại phòng, 26 món ăn và các chương trình ưu đãi?')) {
+      if (confirm('Khôi phục toàn bộ CSDL mẫu ban đầu (7 loại phòng, 26 món ăn, đánh giá sao và 6 hóa đơn mẫu)?')) {
         localStorage.clear();
         DB.forceReset();
         location.reload();
       }
+    }
+
+    function exportInvoicesCSV() {
+      const invoices = DB.getFilteredInvoices(currentPeriod);
+      const headers = ['Ma Hoa Don', 'Thoi Gian', 'Phong', 'Khach Hang', 'Tien Mon', 'Tien Phong', 'Tam Tinh', 'Ma Uu Dai', 'Chiet Khau Truc Tiep', 'Tong Giam', 'Thuc Thu', 'Phuong Thuc'];
+      const rows = invoices.map(i => [
+        i.invoiceId,
+        new Date(i.checkoutTime || i.createdAt).toLocaleString('vi-VN'),
+        `"${i.roomName}"`,
+        `"${i.customerName}"`,
+        i.foodTotal || 0,
+        i.roomFee || 0,
+        i.subTotal || 0,
+        i.promoCode || '',
+        i.extraDiscountAmount || 0,
+        i.discountAmount || 0,
+        i.totalAmount || 0,
+        i.paymentMethod
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `leviet-bao-cao-hoa-don-${currentPeriod.toLowerCase()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function exportDataJSON() {

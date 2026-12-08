@@ -35,14 +35,19 @@
     <header class="admin-header">
       <div class="d-flex align-items-center gap-3">
         <h4 class="mb-0 fw-bold text-success"><i class="fas fa-cash-register me-2"></i> Quầy Thu Ngân & Thanh Toán Hóa Đơn</h4>
-        <span class="badge bg-success">Tích hợp Ưu đãi & VietQR</span>
+        <span class="badge bg-success">Tích hợp Chiết Khấu & VietQR</span>
       </div>
-      <div class="role-pills">
-        <a href="room-map.html" class="role-pill">Lễ Tân</a>
-        <a href="kitchen.html" class="role-pill">Bếp KDS</a>
-        <a href="runner.html" class="role-pill">Bê Món</a>
-        <a href="housekeeping.html" class="role-pill">Vệ Sinh</a>
-        <a href="pos.html" class="role-pill active">Thu Ngân</a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="dashboard.html#invoices" class="btn btn-outline-dark btn-sm fw-bold">
+          <i class="fas fa-file-invoice-dollar me-1"></i> Lịch Sử Hóa Đơn
+        </a>
+        <div class="role-pills">
+          <a href="room-map.html" class="role-pill">Lễ Tân</a>
+          <a href="kitchen.html" class="role-pill">Bếp KDS</a>
+          <a href="runner.html" class="role-pill">Bê Món</a>
+          <a href="housekeeping.html" class="role-pill">Vệ Sinh</a>
+          <a href="pos.html" class="role-pill active">Thu Ngân</a>
+        </div>
       </div>
     </header>
 
@@ -55,7 +60,7 @@
           <div class="card border-0 shadow-sm mb-4">
             <div class="card-header bg-white py-3">
               <label class="form-label fw-bold mb-1"><i class="fas fa-door-open text-primary me-2"></i> Chọn Phòng Cần Thanh Toán:</label>
-              <select id="activeRoomSelect" class="form-select" onchange="loadRoomBill()">
+              <select id="activeRoomSelect" class="form-select" onchange="onRoomChanged()">
                 <!-- Render các phòng đang OCCUPIED -->
               </select>
             </div>
@@ -65,17 +70,17 @@
           </div>
         </div>
 
-        <!-- Right Column: Áp mã ưu đãi & Thanh toán VietQR -->
+        <!-- Right Column: Mã ưu đãi + Chiết khấu trực tiếp + Thanh toán VietQR -->
         <div class="col-lg-5">
           <div class="card border-0 shadow-sm" id="paymentActionCard">
             <div class="card-header bg-dark text-white py-3">
-              <h5 class="mb-0 fw-bold text-warning"><i class="fas fa-qrcode me-2"></i> Thanh Toán & Ưu Đãi</h5>
+              <h5 class="mb-0 fw-bold text-warning"><i class="fas fa-percent me-2"></i> Chiết Khấu, Ưu Đãi & Thanh Toán</h5>
             </div>
             <div class="card-body p-4 text-center">
               
-              <!-- Áp mã khuyến mãi -->
+              <!-- 1. Áp mã khuyến mãi (Voucher) -->
               <div class="mb-3 text-start">
-                <label class="form-label small fw-bold text-secondary text-uppercase"><i class="fas fa-ticket text-warning me-1"></i> Áp dụng mã ưu đãi:</label>
+                <label class="form-label small fw-bold text-secondary text-uppercase"><i class="fas fa-ticket text-warning me-1"></i> 1. Mã Ưu Đãi / Voucher:</label>
                 <div class="input-group input-group-sm">
                   <input type="text" id="posPromoInput" class="form-control text-uppercase" placeholder="LEVIETVIP, TIECSINHNHAT, TRIAN100K...">
                   <button class="btn btn-outline-dark fw-bold" type="button" onclick="applyPromoInPos()">Áp Dụng</button>
@@ -83,9 +88,39 @@
                 <div id="posPromoFeedback" class="small mt-1"></div>
               </div>
 
-              <!-- Hình thức thanh toán -->
+              <!-- 2. Chiết khấu trực tiếp (Thu ngân / Quản lý duyệt) -->
+              <div class="mb-3 text-start p-3 bg-light rounded border">
+                <label class="form-label small fw-bold text-secondary text-uppercase mb-2">
+                  <i class="fas fa-tags text-danger me-1"></i> 2. Chiết Khấu Trực Tiếp (Triết Khấu):
+                </label>
+                
+                <!-- Nút chọn nhanh % chiết khấu -->
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="quickDiscountPercent(0)">0%</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="quickDiscountPercent(5)">5%</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="quickDiscountPercent(10)">10%</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="quickDiscountPercent(15)">15%</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="quickDiscountPercent(20)">20%</button>
+                </div>
+
+                <div class="row g-2 mb-2">
+                  <div class="col-5">
+                    <select id="extraDiscountType" class="form-select form-select-sm" onchange="loadRoomBill()">
+                      <option value="PERCENT">Theo % (%)</option>
+                      <option value="FIXED">Số tiền (VNĐ)</option>
+                    </select>
+                  </div>
+                  <div class="col-7">
+                    <input type="number" id="extraDiscountValue" class="form-control form-control-sm" min="0" value="0" placeholder="Nhập mức chiết khấu..." oninput="loadRoomBill()">
+                  </div>
+                </div>
+
+                <input type="text" id="extraDiscountNote" class="form-control form-control-sm" placeholder="Lý do chiết khấu (VD: Khách quen VIP, Đối tác...)">
+              </div>
+
+              <!-- 3. Hình thức thanh toán -->
               <div class="mb-3">
-                <label class="form-label small fw-bold text-secondary text-uppercase d-block text-start">Hình thức thanh toán:</label>
+                <label class="form-label small fw-bold text-secondary text-uppercase d-block text-start">3. Hình thức thanh toán:</label>
                 <div class="btn-group w-100" role="group">
                   <input type="radio" class="btn-check" name="payMethod" id="payQR" value="VIETQR" checked onchange="updatePayMethod()">
                   <label class="btn btn-outline-primary fw-bold" for="payQR"><i class="fas fa-qrcode me-1"></i> VietQR</label>
@@ -98,7 +133,7 @@
               <!-- VietQR Container -->
               <div id="qrBox" class="p-3 bg-light rounded border mb-3">
                 <span class="small text-muted d-block mb-2">Quét mã bằng app ngân hàng bất kỳ để thanh toán:</span>
-                <img id="vietQrImg" src="" alt="Mã VietQR" class="img-fluid rounded border shadow-sm" style="max-height: 200px;">
+                <img id="vietQrImg" src="" alt="Mã VietQR" class="img-fluid rounded border shadow-sm" style="max-height: 190px;">
                 <div class="mt-2 fw-bold text-danger fs-5" id="qrTotalDisplay">0 đ</div>
                 <small class="text-secondary d-block">Nội dung: <strong id="qrContentDisplay">LEVIET</strong></small>
               </div>
@@ -108,12 +143,12 @@
                   <i class="fas fa-print me-2"></i> In Phiếu Tạm Tính
                 </button>
                 <button type="button" class="btn btn-success btn-lg fw-bold shadow-sm" onclick="confirmCheckout()">
-                  <i class="fas fa-check-circle me-2"></i> Hoàn Tất Thanh Toán & Trả Phòng
+                  <i class="fas fa-check-circle me-2"></i> Hoàn Tất Thanh Toán & Xuất Hóa Đơn
                 </button>
               </div>
 
               <small class="text-muted d-block mt-3">
-                <i class="fas fa-shield-alt text-success me-1"></i> Sau khi thanh toán, phòng sẽ tự động chuyển sang quy trình <strong>Nhân Viên Vệ Sinh</strong> dọn dẹp.
+                <i class="fas fa-shield-alt text-success me-1"></i> Sau khi thanh toán, hóa đơn được lưu vào mục <strong>Lịch Sử Hóa Đơn</strong> và phòng chuyển sang bộ phận <strong>Vệ Sinh</strong>.
               </small>
 
             </div>
@@ -125,12 +160,33 @@
     </div>
   </main>
 
+  <!-- Modal Hiển Thị Hóa Đơn Sau Khi Thanh Toán Thành Công -->
+  <div class="modal fade" id="receiptModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold"><i class="fas fa-check-circle me-2"></i> Xuất Hóa Đơn Thành Công</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="receiptModalBody">
+          <!-- Render chi tiết hóa đơn -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i> In Hóa Đơn</button>
+          <a href="dashboard.html#invoices" class="btn btn-primary"><i class="fas fa-list me-1"></i> Xem Danh Sách Hóa Đơn</a>
+          <button type="button" class="btn btn-success" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/db.js"></script>
   <script>
     let currentSelectedRoomId = null;
     let currentCalculatedSubTotal = 0;
-    let currentDiscountAmount = 0;
+    let currentPromoDiscount = 0;
+    let currentExtraDiscount = 0;
     let currentAppliedPromoCode = '';
     let currentFinalTotal = 0;
 
@@ -152,10 +208,31 @@
       });
     });
 
+    function onRoomChanged() {
+      currentAppliedPromoCode = '';
+      document.getElementById('posPromoInput').value = '';
+      document.getElementById('extraDiscountValue').value = 0;
+      document.getElementById('extraDiscountNote').value = '';
+      loadRoomBill();
+    }
+
+    function quickDiscountPercent(pct) {
+      document.getElementById('extraDiscountType').value = 'PERCENT';
+      document.getElementById('extraDiscountValue').value = pct;
+      if (pct > 0 && !document.getElementById('extraDiscountNote').value) {
+        document.getElementById('extraDiscountNote').value = `Chiết khấu trực tiếp ${pct}%`;
+      } else if (pct === 0) {
+        document.getElementById('extraDiscountNote').value = '';
+      }
+      loadRoomBill();
+    }
+
     function loadActiveRooms() {
       const select = document.getElementById('activeRoomSelect');
       const occupiedRooms = DB.getRooms().filter(r => r.status === 'OCCUPIED');
       if (!select) return;
+
+      const prevValue = select.value;
 
       if (occupiedRooms.length === 0) {
         select.innerHTML = '<option value="">-- Không có phòng nào đang có khách --</option>';
@@ -165,6 +242,10 @@
       select.innerHTML = occupiedRooms.map(r => `
         <option value="${r.id}">${r.name} (Tầng ${r.floor}) - Đang có khách</option>
       `).join('');
+
+      if (prevValue && occupiedRooms.some(r => String(r.id) === String(prevValue))) {
+        select.value = prevValue;
+      }
     }
 
     function loadRoomBill() {
@@ -180,6 +261,7 @@
           <div class="text-center py-5 text-muted">
             <i class="fas fa-receipt fs-1 mb-3"></i>
             <h5>Chưa chọn phòng hoặc không có phòng nào đang phục vụ</h5>
+            <a href="room-map.html" class="btn btn-outline-primary btn-sm mt-2">Về Sơ Đồ Phòng Để Mở Phòng</a>
           </div>
         `;
         actionCard.style.opacity = '0.5';
@@ -196,8 +278,8 @@
 
       if (!order) return;
 
-      // Nạp mã ưu đãi từ order nếu có
-      if (order.promoCode && !currentAppliedPromoCode) {
+      // Nạp mã ưu đãi từ order nếu chưa nhập thủ công
+      if (order.promoCode && !currentAppliedPromoCode && document.getElementById('posPromoInput').value === '') {
         currentAppliedPromoCode = order.promoCode;
         document.getElementById('posPromoInput').value = order.promoCode;
       }
@@ -210,28 +292,46 @@
       const foodTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
       currentCalculatedSubTotal = foodTotal + roomFee;
 
-      // Tính chiết khấu ưu đãi
+      // 1. Giảm giá từ mã ưu đãi (Voucher)
       if (currentAppliedPromoCode) {
         const discountRes = DB.calculateDiscount(currentAppliedPromoCode, currentCalculatedSubTotal);
         if (discountRes.valid) {
-          currentDiscountAmount = discountRes.discountAmount;
+          currentPromoDiscount = discountRes.discountAmount;
           document.getElementById('posPromoFeedback').innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i>${discountRes.message}</span>`;
         } else {
-          currentDiscountAmount = 0;
+          currentPromoDiscount = 0;
           document.getElementById('posPromoFeedback').innerHTML = `<span class="text-danger small">${discountRes.message}</span>`;
         }
       } else {
-        currentDiscountAmount = 0;
+        currentPromoDiscount = 0;
         document.getElementById('posPromoFeedback').innerHTML = '';
       }
 
-      currentFinalTotal = Math.max(0, currentCalculatedSubTotal - currentDiscountAmount);
+      // 2. Chiết khấu trực tiếp (% hoặc VNĐ)
+      const extraType = document.getElementById('extraDiscountType').value;
+      const extraVal = Math.max(0, Number(document.getElementById('extraDiscountValue').value) || 0);
+      const extraNote = document.getElementById('extraDiscountNote').value.trim();
+      const remainingAfterPromo = Math.max(0, currentCalculatedSubTotal - currentPromoDiscount);
+
+      if (extraVal > 0) {
+        if (extraType === 'PERCENT') {
+          currentExtraDiscount = Math.round((remainingAfterPromo * Math.min(100, extraVal)) / 100);
+        } else {
+          currentExtraDiscount = Math.min(extraVal, remainingAfterPromo);
+        }
+      } else {
+        currentExtraDiscount = 0;
+      }
+
+      const totalDiscount = currentPromoDiscount + currentExtraDiscount;
+      currentFinalTotal = Math.max(0, currentCalculatedSubTotal - totalDiscount);
 
       container.innerHTML = `
         <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
           <div>
             <h4 class="fw-bold text-dark mb-0">${room.name}</h4>
             <span class="badge bg-secondary">${roomType.name}</span>
+            <small class="text-muted ms-2">Khách: <strong>${order.customerName}</strong></small>
           </div>
           <div class="text-end">
             <small class="text-muted d-block">Giờ vào: ${checkinTime.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})}</small>
@@ -278,10 +378,16 @@
             <span>Tạm tính (Subtotal):</span>
             <strong>${currentCalculatedSubTotal.toLocaleString()} đ</strong>
           </div>
-          ${currentDiscountAmount > 0 ? `
+          ${currentPromoDiscount > 0 ? `
             <div class="d-flex justify-content-between mb-2 text-success fw-bold">
-              <span>Ưu đãi giảm giá (${currentAppliedPromoCode}):</span>
-              <span>-${currentDiscountAmount.toLocaleString()} đ</span>
+              <span>Giảm theo mã ưu đãi (${currentAppliedPromoCode}):</span>
+              <span>-${currentPromoDiscount.toLocaleString()} đ</span>
+            </div>
+          ` : ''}
+          ${currentExtraDiscount > 0 ? `
+            <div class="d-flex justify-content-between mb-2 text-danger fw-bold">
+              <span>Chiết khấu trực tiếp (${extraType === 'PERCENT' ? extraVal + '%' : 'Tiền mặt'}${extraNote ? ' - ' + extraNote : ''}):</span>
+              <span>-${currentExtraDiscount.toLocaleString()} đ</span>
             </div>
           ` : ''}
           <hr>
@@ -292,7 +398,7 @@
         </div>
       `;
 
-      // Cập nhật mã VietQR theo số tiền thực tế sau giảm giá
+      // Cập nhật mã VietQR theo số tiền thực tế sau chiết khấu
       const qrUrl = `https://img.vietqr.io/image/MB-0988123456-compact2.png?amount=${currentFinalTotal}&addInfo=LEVIET%20${room.code}%20${order.id}&accountName=NHA%20HANG%20LEVIET`;
       document.getElementById('vietQrImg').src = qrUrl;
       document.getElementById('qrTotalDisplay').innerText = `${currentFinalTotal.toLocaleString()} đ`;
@@ -315,15 +421,62 @@
 
       const isQR = document.getElementById('payQR').checked;
       const method = isQR ? 'VIETQR' : 'TIỀN MẶT';
+      const extraDiscount = {
+        type: document.getElementById('extraDiscountType').value,
+        value: Number(document.getElementById('extraDiscountValue').value) || 0,
+        note: document.getElementById('extraDiscountNote').value.trim()
+      };
 
-      const invoice = DB.checkoutRoom(currentSelectedRoomId, method, currentAppliedPromoCode);
+      const invoice = DB.checkoutRoom(currentSelectedRoomId, method, currentAppliedPromoCode, extraDiscount);
       if (invoice) {
-        let promoText = invoice.discountAmount > 0 ? ` (Đã áp mã ${invoice.promoCode}: -${invoice.discountAmount.toLocaleString()} đ)` : '';
-        alert(`Thanh toán thành công hóa đơn ${invoice.invoiceId}!\nSố tiền: ${invoice.totalAmount.toLocaleString()} đ${promoText}\nPhòng đã được chuyển sang trạng thái CẦN DỌN DẸP cho Nhân viên Vệ sinh.`);
+        showReceiptModal(invoice);
         currentAppliedPromoCode = '';
+        document.getElementById('posPromoInput').value = '';
+        document.getElementById('extraDiscountValue').value = 0;
+        document.getElementById('extraDiscountNote').value = '';
         loadActiveRooms();
         loadRoomBill();
       }
+    }
+
+    function showReceiptModal(inv) {
+      const body = document.getElementById('receiptModalBody');
+      body.innerHTML = `
+        <div class="text-center border-bottom pb-2 mb-3">
+          <h5 class="fw-bold mb-0">NHÀ HÀNG ẨM THỰC LEVIET</h5>
+          <small class="text-muted">Phố Nối, Mỹ Hào, Hưng Yên • Hotline: 0988.123.456</small>
+          <div class="fw-bold text-primary mt-1">HÓA ĐƠN THANH TOÁN: ${inv.invoiceId}</div>
+        </div>
+        <div class="small mb-2">
+          <div><strong>Phòng:</strong> ${inv.roomName} (${inv.hoursUsed} giờ)</div>
+          <div><strong>Khách hàng:</strong> ${inv.customerName}</div>
+          <div><strong>Thời gian thanh toán:</strong> ${new Date(inv.checkoutTime).toLocaleString('vi-VN')}</div>
+          <div><strong>Hình thức:</strong> <span class="badge bg-info text-dark">${inv.paymentMethod}</span></div>
+        </div>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-light">
+            <tr><th>Món</th><th class="text-center">SL</th><th class="text-end">Thành tiền</th></tr>
+          </thead>
+          <tbody>
+            ${inv.items.map(i => `<tr><td>${i.name}</td><td class="text-center">${i.quantity}</td><td class="text-end">${(i.price * i.quantity).toLocaleString()} đ</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="small">
+          <div class="d-flex justify-content-between"><span>Tiền món:</span><strong>${inv.foodTotal.toLocaleString()} đ</strong></div>
+          <div class="d-flex justify-content-between"><span>Tiền phòng:</span><strong>${inv.roomFee.toLocaleString()} đ</strong></div>
+          ${inv.promoDiscount > 0 ? `<div class="d-flex justify-content-between text-success"><span>Mã ưu đãi (${inv.promoCode}):</span><strong>-${inv.promoDiscount.toLocaleString()} đ</strong></div>` : ''}
+          ${inv.extraDiscountAmount > 0 ? `<div class="d-flex justify-content-between text-danger"><span>Chiết khấu trực tiếp:</span><strong>-${inv.extraDiscountAmount.toLocaleString()} đ</strong></div>` : ''}
+          <hr class="my-2">
+          <div class="d-flex justify-content-between fs-5 fw-bold text-danger">
+            <span>THỰC THU:</span>
+            <span>${inv.totalAmount.toLocaleString()} đ</span>
+          </div>
+        </div>
+        <div class="alert alert-warning small mt-3 mb-0">
+          <i class="fas fa-broom me-1"></i> Phòng <strong>${inv.roomName}</strong> đã tự động chuyển sang màn hình <strong>Nhân Viên Vệ Sinh</strong>!
+        </div>
+      `;
+      new bootstrap.Modal(document.getElementById('receiptModal')).show();
     }
   </script>
 </body>
