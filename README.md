@@ -1,7 +1,7 @@
 <<<<<<< HEAD
 # HỆ THỐNG QUẢN LÝ NHÀ HÀNG LEVIET
 ## ĐỒ ÁN 2: THIẾT KẾ WEB CƠ BẢN (FRONT-END / WEB TĨNH)
-**Khoa Công nghệ Thông tin - Trường Đại học Sư phạm Kỹ thuật Hưng Yên (UTEHY)**
+**Khoa Công nghệ Thông tin - Trường Đại học Công nghệ Kỹ thuật Hưng Yên**
 
 ---
 

@@ -96,12 +96,18 @@
       <!-- Summary bar -->
       <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="text-muted small" id="resultSummary">Hiển thị tất cả món ăn</span>
+        <span class="text-muted small" id="menuPageInfo">Trang 1 / 1</span>
       </div>
 
       <!-- Menu Grid -->
       <div class="row g-4" id="menuGrid">
         <!-- Render 26+ món ăn -->
       </div>
+
+      <!-- Phân trang thực đơn -->
+      <nav aria-label="Phân trang thực đơn" class="mt-5">
+        <ul class="pagination pagination-leviet justify-content-center mb-0" id="menuPagination"></ul>
+      </nav>
     </div>
   </main>
 
@@ -172,13 +178,15 @@
   <!-- Footer -->
   <footer class="footer-leviet">
     <div class="container text-center">
-      <p class="mb-0">&copy; 2026 Nhà hàng LeViet - Đồ án 2 Thiết kế web cơ bản (UTEHY).</p>
+      <p class="mb-0">&copy; 2026 Nhà hàng LeViet - Đồ án 2 Thiết kế web cơ bản (Đại học Công nghệ Kỹ thuật Hưng Yên).</p>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/db.js"></script>
   <script>
+    const MENU_ITEMS_PER_PAGE = 8;
+    let currentMenuPage = 1;
     let currentCategoryId = 0;
     let currentSpecialMode = 'all'; // 'all' | 'promo' | 'bestseller' | 'toprated'
     let currentSearchTerm = '';
@@ -206,6 +214,7 @@
 
     function setSpecialMode(mode, btn) {
       currentSpecialMode = mode;
+      currentMenuPage = 1;
       document.querySelectorAll('#specialFilters button').forEach(b => {
         const m = b.getAttribute('data-mode');
         b.classList.remove('btn-dark', 'btn-danger', 'btn-warning', 'btn-primary');
@@ -240,6 +249,7 @@
 
     function filterCategory(catId, btn) {
       currentCategoryId = catId;
+      currentMenuPage = 1;
       document.querySelectorAll('#categoryFilters button').forEach(b => {
         b.classList.remove('btn-gold', 'active');
         b.classList.add('btn-outline-secondary');
@@ -251,6 +261,7 @@
 
     function handleSearch() {
       currentSearchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+      currentMenuPage = 1;
       renderMenu();
     }
 
@@ -285,12 +296,20 @@
         bestseller: 'Sắp xếp theo Bán chạy nhất',
         toprated: 'Sắp xếp theo Số sao đánh giá cao nhất'
       };
-      document.getElementById('resultSummary').innerHTML = `Đang hiển thị <strong>${items.length}</strong> món (${modeLabels[currentSpecialMode]})`;
+
+      const totalItems = items.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / MENU_ITEMS_PER_PAGE));
+      currentMenuPage = Math.min(Math.max(1, currentMenuPage), totalPages);
+      const startIdx = (currentMenuPage - 1) * MENU_ITEMS_PER_PAGE;
+      const pageItems = items.slice(startIdx, startIdx + MENU_ITEMS_PER_PAGE);
 
       const grid = document.getElementById('menuGrid');
       if (!grid) return;
 
-      if (items.length === 0) {
+      if (totalItems === 0) {
+        document.getElementById('resultSummary').innerHTML = `Không tìm thấy món nào (${modeLabels[currentSpecialMode]})`;
+        document.getElementById('menuPageInfo').innerHTML = `Trang 0 / 0`;
+        document.getElementById('menuPagination').innerHTML = '';
         grid.innerHTML = `
           <div class="col-12 text-center py-5">
             <i class="fas fa-utensils fs-1 text-muted mb-3 d-block"></i>
@@ -300,10 +319,15 @@
         return;
       }
 
-      grid.innerHTML = items.map((item, idx) => {
+      const endNum = Math.min(startIdx + pageItems.length, totalItems);
+      document.getElementById('resultSummary').innerHTML = `Hiển thị <strong>${startIdx + 1} – ${endNum}</strong> trên tổng số <strong>${totalItems}</strong> món (${modeLabels[currentSpecialMode]})`;
+      document.getElementById('menuPageInfo').innerHTML = `Trang <strong>${currentMenuPage}</strong> / ${totalPages}`;
+
+      grid.innerHTML = pageItems.map((item, idx) => {
+        const globalIdx = startIdx + idx;
         const rating = DB.getItemRating(item.id);
         const hasDiscount = item.originalPrice && item.originalPrice > item.price;
-        const isTopBestSeller = currentSpecialMode === 'bestseller' && idx < 5;
+        const isTopBestSeller = currentSpecialMode === 'bestseller' && globalIdx < 5;
 
         return `
           <div class="col-md-6 col-lg-4 col-xl-3">
@@ -312,7 +336,7 @@
                 <img src="${item.img}" alt="${item.name}">
                 ${hasDiscount ? `<span class="badge bg-danger position-absolute top-0 start-0 m-2 px-2 py-1 fs-6">-${item.discountPercent}%</span>` : ''}
                 ${isTopBestSeller
-                  ? `<span class="card-badge bg-warning text-dark"><i class="fas fa-trophy me-1"></i> Top #${idx + 1}</span>`
+                  ? `<span class="card-badge bg-warning text-dark"><i class="fas fa-trophy me-1"></i> Top #${globalIdx + 1}</span>`
                   : (item.isHot ? '<span class="card-badge bg-danger"><i class="fas fa-fire me-1"></i> Bán Chạy</span>' : '')
                 }
               </div>
@@ -357,6 +381,46 @@
           </div>
         `;
       }).join('');
+
+      renderMenuPagination(totalPages);
+    }
+
+    function renderMenuPagination(totalPages) {
+      const nav = document.getElementById('menuPagination');
+      if (!nav) return;
+
+      if (totalPages <= 1) {
+        nav.innerHTML = '';
+        return;
+      }
+
+      let html = `
+        <li class="page-item ${currentMenuPage === 1 ? 'disabled' : ''}">
+          <a class="page-link" href="javascript:void(0)" onclick="goToMenuPage(${currentMenuPage - 1})"><i class="fas fa-chevron-left me-1"></i>Trước</a>
+        </li>
+      `;
+
+      for (let p = 1; p <= totalPages; p++) {
+        html += `
+          <li class="page-item ${p === currentMenuPage ? 'active' : ''}">
+            <a class="page-link" href="javascript:void(0)" onclick="goToMenuPage(${p})">${p}</a>
+          </li>
+        `;
+      }
+
+      html += `
+        <li class="page-item ${currentMenuPage === totalPages ? 'disabled' : ''}">
+          <a class="page-link" href="javascript:void(0)" onclick="goToMenuPage(${currentMenuPage + 1})">Sau<i class="fas fa-chevron-right ms-1"></i></a>
+        </li>
+      `;
+
+      nav.innerHTML = html;
+    }
+
+    function goToMenuPage(page) {
+      currentMenuPage = page;
+      renderMenu();
+      window.scrollTo({ top: 240, behavior: 'smooth' });
     }
 
     function openReviewModal(menuItemId) {

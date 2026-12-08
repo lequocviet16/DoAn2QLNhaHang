@@ -110,28 +110,26 @@ body {
 
 /* SECTION TITLES */
 .section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   margin-bottom: 50px;
 }
 
 .section-header .sub-badge {
+  display: block;
   color: var(--primary-gold-dark);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
   font-size: 0.85rem;
-}
-
-.section-header h2 {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: #1a1a1a;
   position: relative;
-  display: inline-block;
-  padding-bottom: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
 }
 
-.section-header h2::after {
+.section-header .sub-badge::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -141,6 +139,14 @@ body {
   height: 3px;
   background-color: var(--primary-gold);
   border-radius: 2px;
+}
+
+.section-header h2 {
+  display: block;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
 }
 
 /* CARDS: ROOMS & MENU */
@@ -218,4 +224,32 @@ body {
 
 .footer-leviet a:hover {
   color: var(--primary-gold);
+}
+
+/* PAGINATION LEVIET */
+.pagination-leviet .page-link {
+  color: #1a1a1a;
+  border-color: #dee2e6;
+  font-weight: 600;
+  margin: 0 3px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.pagination-leviet .page-link:hover {
+  background-color: rgba(197, 157, 95, 0.15);
+  border-color: var(--primary-gold);
+  color: var(--primary-gold-dark);
+}
+
+.pagination-leviet .page-item.active .page-link {
+  background: linear-gradient(135deg, #d4af37, #aa820a);
+  border-color: var(--primary-gold);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(212, 175, 55, 0.35);
+}
+
+.pagination-leviet .page-item.disabled .page-link {
+  color: #adb5bd;
+  background-color: #f8f9fa;
 }
